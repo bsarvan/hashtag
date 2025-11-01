@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  hashtag-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hashtag-indexing-service
+    ports:
+      - "8080:8080"
+    environment:
+      - ENV=production
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/hashtags/test", "||", "exit", "1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - hashtag-network
+
+networks:
+  hashtag-network:
+    driver: bridge
